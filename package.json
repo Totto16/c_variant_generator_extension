@@ -26,15 +26,15 @@
         "generate-syntax-test-snapshot": "npx vscode-tmgrammar-snap --updateSnapshot -s 'source.cva' './tests/*.cva' -g ./syntaxes/cva.tmLanguage.json"
     },
     "dependencies": {
-        "vscode-languageclient": "^11.0.0"
+        "vscode-languageclient": "^12.0.0"
     },
-    "packageManager": "npm@12.2.2",
+    "packageManager": "npm@12.2.3",
     "devDependencies": {
         "@carlwr/textmate-validate": "^1.1.0",
         "@types/mocha": "^10.0.10",
-        "@types/node": "^26.6.6",
-        "@types/vscode": "^1.140.0",
-        "@vscode/vsce": "^4.1.0",
+        "@types/node": "^26.6.12",
+        "@types/vscode": "^1.150.0",
+        "@vscode/vsce": "^4.1.1",
         "mocha": "^12.0.3",
         "typescript": "^6.0.3",
         "vscode-tmgrammar-test": "^0.1.3"
