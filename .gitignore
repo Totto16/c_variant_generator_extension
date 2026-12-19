@@ -1,0 +1,10 @@
+.vscode/**/*
+node_modules
+sampleWorkspace
+bslang*
+*.vsix
+out
+node_modules
+client/server
+.vscode-test
+tsconfig.tsbuildinfo
