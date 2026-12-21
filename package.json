@@ -65,9 +65,18 @@
         ],
         "configuration": {
             "title": "CVA Language Configuration",
-            "properties": {}
+            "properties": {
+                "cva-language.binaryPath": {
+                    "type": "string",
+                    "default": "/usr/bin/c_variant_generator",
+                    "description": "Specify the CVA LSP binary location"
+                }
+            }
         },
-        "commands": []
+        "commands": [ {
+                "command": "cva-language.restartLanguageServer",
+                "title": "CVA: Restart Language Server"
+            }]
     },
     "allowScripts": {
         "@vscode/vsce-sign@2.1.1": true

@@ -1,4 +1,4 @@
-import { workspace, ExtensionContext, commands } from "vscode"
+import { workspace, ExtensionContext, commands, window } from "vscode"
 
 import {
 	LanguageClient,
@@ -6,6 +6,7 @@ import {
 	ServerOptions,
 	TransportKind,
 } from "vscode-languageclient/node"
+import { existsSync } from "node:fs"
 
 class CVAClient {
 	client: LanguageClient | null = null
@@ -15,18 +16,39 @@ class CVAClient {
 	}
 
 	setup(isRestart: boolean): void {
-		//const config = workspace.getConfiguration("cva-language")
+		const config = workspace.getConfiguration("cva-language")
+
+		const binaryPath: string | undefined = config.get<string>("binaryPath")
+
+		if (!binaryPath) {
+			window.showErrorMessage(
+				`An Error occurred, while trying to ${
+					isRestart ? "restart" : "start"
+				} the CVA LSP: no binary path specified`,
+			)
+			return
+		}
+
+		if (!existsSync(binaryPath)) {
+			window.showErrorMessage(
+				`An Error occurred, while trying to ${
+					isRestart ? "restart" : "start"
+				} the CVA LSP: Couldn't find compiler with specified path: '${binaryPath}'`,
+			)
+			return
+		}
+
 		//TODO: check the compiler version and capabilities, check if it's the CVA compiler !
-		/* const serverOptions: ServerOptions = {
+		const serverOptions: ServerOptions = {
 			run: {
-				command: compilerPath,
+				command: binaryPath,
 				transport: TransportKind.stdio,
 				args: ["--lsp"],
 			},
 			debug: {
-				command: compilerPath,
+				command: binaryPath,
 				transport: TransportKind.stdio,
-				args: ["--lsp", "--debug"],
+				args: ["--lsp"],
 			},
 		}
 
@@ -36,11 +58,11 @@ class CVAClient {
 
 		// Create the language client and start the client.
 		this.client = new LanguageClient(
-			"cva_language_Server",
+			"cva_language_server",
 			"Language Server For CVA",
 			serverOptions,
 			clientOptions,
-		) */
+		)
 	}
 
 	async start(): Promise<void> {
@@ -76,6 +98,23 @@ let client: CVAClient | null = null
 export async function activate(context: ExtensionContext): Promise<void> {
 	client = new CVAClient()
 	await client.start()
+
+	context.subscriptions.push(
+		commands.registerCommand(
+			"cva-language.restartLanguageServer",
+			async (): Promise<void> => {
+				if (client === null) {
+					client = new CVAClient()
+					if (client !== null) {
+						context.subscriptions.push(client)
+						await client.start()
+					}
+				} else {
+					await client.restart()
+				}
+			},
+		),
+	)
 }
 
 export async function deactivate(): Promise<void> {
